@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A gift for you</title>
+<meta name="theme-color" content="#040a1f">
+<style>
+  :root { --night:#0b1a3d; --gold:#ffd98a; --cream:#f4f9ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:manipulation; }
+  body { background:radial-gradient(120% 90% at 50% 68%, #23478a 0%, var(--night) 55%, #040a1f 100%);
+    color:var(--cream); font-family:"Baloo 2",ui-rounded,"Segoe UI",system-ui,sans-serif;
+    user-select:none; -webkit-tap-highlight-color:transparent; }
+  .stars { position:fixed; inset:0; pointer-events:none; }
+  .stars i { position:absolute; border-radius:50%; background:#fff; animation:twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity:.15; } }
+
+  #scene { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh; display:block; touch-action:manipulation; transition:filter 1.4s; }
+  #scene.dim { filter:brightness(.4); }
+  #gift { position:fixed; inset:0; border:0; background:none; cursor:pointer; touch-action:manipulation; }
+  #gift:focus-visible { outline:3px dashed var(--gold); outline-offset:-12px; }
+  #ripple { position:fixed; left:0; top:0; width:0; height:0; pointer-events:none; transition:opacity .25s; }
+  #ripple i, #ripple b { position:absolute; left:-34px; top:-34px; width:68px; height:68px; border-radius:50%; }
+  #ripple i { border:3px solid #fff; opacity:0; animation:ripple 2.4s ease-out infinite; }
+  #ripple i + i { animation-delay:.22s; }
+  #ripple b { left:-15px; top:-15px; width:30px; height:30px; background:radial-gradient(#fff,#ffffffaa 55%,#fff0); animation:press 2.4s ease-in-out infinite; }
+  @keyframes ripple { 0% { transform:scale(.3); opacity:0; } 8% { opacity:.95; } 42%,100% { transform:scale(1.9); opacity:0; } }
+  @keyframes press { 0% { transform:scale(.7); opacity:1; } 25%,75% { transform:scale(1.1); opacity:0; } 92% { transform:scale(1.3); opacity:.9; } }
+  #flakes { position:fixed; inset:0; pointer-events:none; overflow:hidden; opacity:0; transition:opacity 1.5s; }
+  #flakes.show { opacity:1; }
+  #flakes i { position:absolute; top:-30px; font-style:normal; color:#fff; text-shadow:0 0 8px #bcd8ff; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translate(30px,108vh) rotate(360deg); } }
+  .shock { position:fixed; border-radius:50%; border:4px solid #ffe9a8; box-shadow:0 0 18px #ffc24d, inset 0 0 18px #ffc24d; pointer-events:none; }
+  #flash { position:fixed; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 55%,#fffbe8,#ffd16600 65%); opacity:0; }
+
+  #photos { position:fixed; inset:0; pointer-events:none; }
+  .card { position:absolute; left:0; top:0; display:flex; flex-direction:column; background:linear-gradient(#fffdf7,#fff3dc); padding:6px 6px 0; border-radius:8px; box-shadow:0 14px 34px #0008; will-change:transform; }
+  .card img { display:block; width:100%; min-height:0; flex:1; object-fit:cover; object-position:50% 32%; border-radius:4px; }
+  .card figcaption { display:flex; align-items:center; justify-content:center; min-height:2.9em; line-height:1.15; text-align:center; color:#43235f; font-weight:700; font-family:"Segoe Print","Bradley Hand",cursive; }
+
+  #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+
+  #finale { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center;
+    background:radial-gradient(closest-side,#0b1a3dee,#0b1a3da8 70%,#0b1a3d66); opacity:0; visibility:hidden; transition:opacity 1.6s; padding:20px; }
+  #finale.show { opacity:1; visibility:visible; }
+  #finale h1 { font-size:clamp(2.8rem,13vw,8rem); line-height:1.05; font-weight:800; }
+  #finale h1 span { display:inline-block; opacity:0; color:var(--gold); text-shadow:0 0 30px #ff9f4acc,0 6px 0 #b4365a; }
+  #finale.show h1 span { animation:rise .9s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes rise { from { opacity:0; transform:translateY(60px) scale(.4); } to { opacity:1; transform:none; } }
+  #finale p { font-size:clamp(1.3rem,5vw,2rem); }
+  #finale button, #mute { font:inherit; color:var(--night); background:var(--gold); border:0; border-radius:99px; cursor:pointer; font-weight:800; }
+  /* raised, glossy gold button that sinks when pressed */
+  #finale button { position:relative; z-index:2; overflow:hidden; isolation:isolate; margin-top:22px; padding:15px 38px 16px; font-size:1.25rem; letter-spacing:.02em;
+    color:#4a2c00; text-shadow:0 1px 0 #fff6c9; background:linear-gradient(#fff3b8 0%, #ffd35a 42%, #f2ac22 100%);
+    border:2px solid #fff0b0; border-radius:99px; touch-action:manipulation;
+    box-shadow:inset 0 2px 0 #fffbe6, inset 0 -5px 8px #c97d0066, 0 7px 0 #a9660a, 0 14px 22px #0009, 0 0 34px #ffbf3f88;
+    transition:transform .12s, box-shadow .12s; }
+  #finale button::before { content:""; position:absolute; left:12%; right:12%; top:4px; height:38%; border-radius:99px; background:linear-gradient(#ffffffd0,#ffffff10); z-index:-1; }
+  #finale button::after { content:""; position:absolute; top:-20%; bottom:-20%; left:-40%; width:24%; transform:skewX(-20deg); background:linear-gradient(90deg,#0000,#ffffffb0,#0000); animation:shine 2.8s ease-in-out infinite; }
+  @keyframes shine { 0%,55% { left:-40%; } 100% { left:130%; } }
+  #finale button:active { transform:translateY(6px); box-shadow:inset 0 2px 0 #fffbe6, inset 0 -3px 6px #c97d0066, 0 1px 0 #a9660a, 0 5px 10px #0009, 0 0 22px #ffbf3f88; }
+  #finale button:focus-visible { outline:3px solid #fff; outline-offset:5px; }
+  #mute { position:fixed; top:calc(env(safe-area-inset-top) + 12px); right:12px; width:48px; height:48px; font-size:1.3rem; z-index:5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stars i, #flakes i, #finale button::after { animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<canvas id="scene"></canvas>
+<button id="gift" aria-label="Tap to open your gift"></button>
+<div id="ripple" aria-hidden="true"><i></i><i></i><b></b></div>
+<div id="flash"></div>
+<div id="photos"></div>
+<div id="finale">
+  <h1 aria-label="Happy New Year 2027"></h1>
+  <p>Kya saal tha, maza hi aa gaya! 💛</p>
+  <button id="again">Open again 🎁</button>
+</div>
+<canvas id="fx"></canvas>
+<div id="flakes" aria-hidden="true"></div>
+<button id="mute" aria-label="Sound on or off">🔊</button>
+
+<script src="memories.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const TAPS_NEEDED = 7;
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+let taps = 0, opened = false, timers = [], round = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement("i"), d = rand(1, 3);
+  s.style.cssText = `left:${rand(0,100)}%;top:${rand(0,100)}%;width:${d}px;height:${d}px;animation-delay:${rand(0,3)}s`;
+  $("stars").append(s);
+}
+const MEMORIES = window.MEMORIES;
+MEMORIES.forEach(m => new Image().src = m.photo);
+$("finale").querySelector("h1").innerHTML = ["Happy", "New", "Year", "2027"]
+  .map((w, i) => `<span style="animation-delay:${.3 + i * .28}s">${w}</span>`).join(" ");
+
+for (let i = 0; i < 34; i++) {
+  const f = document.createElement("i"); f.textContent = i % 3 ? "•" : "❄";
+  f.style.cssText = `left:${rand(0,100)}%;font-size:${rand(10,22)}px;animation-duration:${rand(5,11)}s;animation-delay:${rand(-11,0)}s;opacity:${rand(.5,.95)}`;
+  $("flakes").append(f);
+}
+
+/* ---------- soft synthesised sounds ---------- */
+let audio, muted = false;
+function tone(freq, dur = .18, vol = .12, type = "sine", to = freq) {
+  if (muted) return;
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
+}
+// a distant firework: just a soft low thump
+function firework() {
+  if (muted) return;
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  const sr = audio.sampleRate, boom = audio.createBuffer(1, sr * .7, sr), b = boom.getChannelData(0);
+  for (let i = 0, last = 0; i < b.length; i++) { last += (Math.random() * 2 - 1 - last) * .025; b[i] = last * 3 * Math.exp(-i / (.16 * sr)) * Math.min(1, i / (.006 * sr)); }
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = boom; f.type = "lowpass"; f.frequency.value = 420; g.gain.value = rand(.28, .4);
+  src.connect(f).connect(g).connect(audio.destination); src.start();
+}
+$("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; };
+
+/* ---------- fireworks on canvas ---------- */
+const fx = $("fx"), ctx = fx.getContext("2d");
+let parts = [], running = false, last = 0;
+function size() { const d = Math.min(devicePixelRatio || 1, 2); fx.width = innerWidth * d; fx.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener("resize", size); size();
+const COLORS = ["#ffd98a", "#ffffff", "#8ee3ff", "#b9c8ff", "#d8f3ff", "#ffc36b"];
+
+function burst(x, y, n = 60, power = 5.5, color) {
+  if (calm) n = Math.ceil(n / 4);
+  color ||= COLORS[Math.random() * COLORS.length | 0];
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), v = Math.sqrt(Math.random()) * power;
+    parts.push({ x, y, px:x, py:y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 1, life:1, fade:rand(.008, .018), r:rand(1.2, 2.8), c:color });
+  }
+  start();
+}
+function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) {
+  const k = Math.min((now - last) / 16.7, 3); last = now;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+  parts = parts.filter(p => (p.life -= p.fade * k) > 0);
+  for (const p of parts) {
+    p.vx *= .975 ** k; p.vy = p.vy * .975 ** k + .07 * k;
+    p.x += p.vx * k; p.y += p.vy * k;
+    ctx.globalAlpha = p.life; ctx.strokeStyle = p.c; ctx.lineWidth = p.r * 2;
+    ctx.beginPath(); ctx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.globalAlpha = p.life * .18; ctx.fillStyle = p.c;           // soft glow
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* ---------- the 3D scene ---------- */
+const view = $("scene");
+const renderer = new THREE.WebGLRenderer({ canvas:view, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .45;
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
+
+const key = new THREE.DirectionalLight(0xf0f6ff, 2.2);
+key.position.set(-4, 8, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5;
+Object.assign(key.shadow.camera, { left:-5, right:5, top:5, bottom:-5 });
+const rim = new THREE.DirectionalLight(0x6fc8ff, 2); rim.position.set(5, 3, -5);
+const inner = new THREE.PointLight(0xffc24d, 0, 9, 1.6); inner.position.set(0, 2.1, 0);
+scene.add(key, rim, inner, new THREE.HemisphereLight(0xcfe2ff, 0x21376b, .9));
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// wrapping paper: pearl white with gold snowflakes and confetti
+function flake(g, x, y, r, col, w) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a);
+    g.moveTo(x, y); g.lineTo(x + c * r, y + s * r);
+    for (const d of [-.7, .7]) { g.moveTo(x + c * r * .55, y + s * r * .55); g.lineTo(x + c * r * .55 + Math.cos(a + d) * r * .35, y + s * r * .55 + Math.sin(a + d) * r * .35); }
+  }
+  g.stroke();
+}
+const paper = canvasTex(512, 512, g => {
+  g.fillStyle = "#f6efe2"; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const px = x * 128 + (y % 2) * 64 + 32, py = y * 128 + 64, big = (x + y) % 2 === 0;
+    flake(g, px, py, big ? 34 : 20, big ? "#c9962f" : "#e0b557", big ? 6 : 4);
+    g.fillStyle = "#d8a740"; g.beginPath(); g.arc(px + 62, py + 40, 6, 0, 7); g.fill();
+    g.fillStyle = "#b9c4d6"; g.beginPath(); g.arc(px + 22, py + 58, 4, 0, 7); g.fill();
+  }
+});
+paper.wrapS = paper.wrapT = THREE.RepeatWrapping;
+// give every face texture coordinates in real units, so thin sides are not squashed
+function boxUV(geo, tile = 2.4) {
+  const g = geo.index ? geo.toNonIndexed() : geo, pos = g.attributes.position, uv = [];
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), e = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i += 3) {
+    v.forEach((q, k) => q.fromBufferAttribute(pos, i + k));
+    n.subVectors(v[1], v[0]).cross(e.subVectors(v[2], v[0]));
+    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+    for (const q of v) {
+      if (ax >= ay && ax >= az) uv.push(q.z / tile + .5, q.y / tile + .5);
+      else if (ay >= az) uv.push(q.x / tile + .5, q.z / tile + .5);
+      else uv.push(q.x / tile + .5, q.y / tile + .5);
+    }
+  }
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); return g;
+}
+const wrap = new THREE.MeshPhysicalMaterial({ map:paper, roughness:.38, clearcoat:.8, clearcoatRoughness:.22 });
+const gold = new THREE.MeshPhysicalMaterial({ color:0xe0a42c, metalness:.8, roughness:.24, clearcoat:.5, side:THREE.DoubleSide });   // champagne gold
+function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+
+const gift = new THREE.Group(); scene.add(gift);
+mesh(boxUV(new RoundedBoxGeometry(2.4, 1.75, 2.4, 5, .09)), wrap, gift, 0, .875, 0);
+mesh(new RoundedBoxGeometry(.42, 1.77, 2.46, 3, .03), gold, gift, 0, .875, 0);
+mesh(new RoundedBoxGeometry(2.46, 1.77, .42, 3, .03), gold, gift, 0, .875, 0);
+// glowing inside, seen once the lid comes off
+const insideTex = canvasTex(256, 256, g => {
+  const r = g.createRadialGradient(128, 128, 8, 128, 128, 150);
+  r.addColorStop(0, "#ffffff"); r.addColorStop(.35, "#ffe6a3"); r.addColorStop(.75, "#d98a2b"); r.addColorStop(1, "#3a2108");
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+});
+const inside = mesh(new THREE.PlaneGeometry(2.14, 2.14), new THREE.MeshBasicMaterial({ map:insideTex, toneMapped:false }), gift, 0, 1.757, 0);
+inside.rotation.x = -Math.PI / 2; inside.castShadow = false; inside.visible = false;
+
+const lid = new THREE.Group(); lid.position.y = 1.9; gift.add(lid);
+mesh(boxUV(new RoundedBoxGeometry(2.62, .46, 2.62, 5, .09)), wrap, lid);
+mesh(new RoundedBoxGeometry(.44, .48, 2.66, 3, .04), gold, lid);
+mesh(new RoundedBoxGeometry(2.66, .48, .44, 3, .04), gold, lid);
+// bow: flat satin bands swept along curves
+function band(points, width, side) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), N = 60, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const p = curve.getPoint(i / N), t = curve.getTangent(i / N);
+    const w = new THREE.Vector3().crossVectors(t, side).cross(t).normalize();
+    const across = new THREE.Vector3(0, 0, 1).addScaledVector(t, -t.z).normalize().multiplyScalar(width / 2 * (.55 + .45 * Math.sin(Math.PI * i / N)));
+    pos.push(p.x + across.x, p.y + across.y, p.z + across.z, p.x - across.x, p.y - across.y, p.z - across.z);
+    if (i < N) idx.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const bow = new THREE.Group(); bow.position.y = .24; bow.rotation.y = .42; lid.add(bow);
+const Z = new THREE.Vector3(0, 0, 1);
+for (const s of [-1, 1]) {
+  mesh(band([[0,.08,0],[s*.45,.62,0],[s*.98,.66,0],[s*1.08,.32,0],[s*.62,.1,0],[0,.08,0]], .58, Z), gold, bow);
+  const tail = mesh(band([[0,.1,0],[s*.45,.09,0],[s*.8,.035,0],[s*1.1,.02,0]], .34, Z), gold, bow); tail.rotation.y = s * -.75;
+}
+mesh(new THREE.SphereGeometry(.23, 32, 20), gold, bow, 0, .17, 0).scale.set(1, .85, 1.15);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity:.42 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const tagTex = canvasTex(256, 160, g => {
+  g.fillStyle = "#fff7e2"; g.beginPath(); g.roundRect(6, 6, 244, 148, 26); g.fill();
+  g.strokeStyle = "#d9a441"; g.lineWidth = 8; g.stroke();
+  g.fillStyle = "#8a5a0c"; g.font = "bold 86px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("2027", 128, 84);
+});
+const tag = mesh(new THREE.PlaneGeometry(.78, .49), new THREE.MeshStandardMaterial({ map:tagTex, transparent:true, roughness:.55 }), gift, .5, 1.12, 1.26);
+tag.rotation.z = -.14;
+
+const soft = canvasTex(256, 256, g => {
+  const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, "#fff7d6ff"); r.addColorStop(.4, "#ffb23e88"); r.addColorStop(1, "#ffb23e00"); g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+});
+const additive = o => new THREE.MeshBasicMaterial({ transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, ...o });
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), additive({ map:soft, opacity:.2 }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = .01; scene.add(pool);
+const rings = [0, 1].map(() => {
+  const r = new THREE.Mesh(new THREE.RingGeometry(1.9, 1.95, 96), additive({ color:0xffd166 }));
+  r.rotation.x = -Math.PI / 2; r.position.y = .02; scene.add(r); return r;
+});
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:soft, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, opacity:0 }));
+halo.position.set(0, 1.95, 0); scene.add(halo);
+// beam of light for the opening
+const beamTex = canvasTex(8, 256, g => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, "#ffd16600"); r.addColorStop(1, "#ffe9a0cc"); g.fillStyle = r; g.fillRect(0, 0, 8, 256); });
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.0, 5, 48, 1, true), additive({ map:beamTex, opacity:0 }));
+beam.position.y = 4.25; scene.add(beam);
+// drifting sparkles
+const dust = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length:110 }, () => new THREE.Vector3(rand(-5,5), rand(0,6), rand(-3,3)))),
+  new THREE.PointsMaterial({ map:soft, size:.14, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
+scene.add(dust);
+const flies = Array.from({ length:14 }, (_, i) => {
+  const f = new THREE.Sprite(new THREE.SpriteMaterial({ map:soft, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
+  f.userData = { a:i / 14 * Math.PI * 2, y:.4 + (i * .618 % 1) * 2.4, r:2 + (i % 3) * .22 }; scene.add(f); return f;
+});
+// light that leaks out from under the lid, stronger with every tap
+const rayTex = canvasTex(256, 16, g => {
+  const r = g.createLinearGradient(0, 0, 256, 0); r.addColorStop(0, "#fff3c4ff"); r.addColorStop(.5, "#ffc24d77"); r.addColorStop(1, "#ffc24d00"); g.fillStyle = r; g.fillRect(0, 0, 256, 16);
+});
+const rays = new THREE.Group(); rays.position.y = 1.76; scene.add(rays);
+const rayMat = additive({ map:rayTex, opacity:0 });
+for (let i = 0; i < 14; i++) {
+  const len = 2.6 + (i * 7 % 5) * .4, w = .16 + (i * 3 % 4) * .09;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute([0,0,0, len,len * .16,-w, len,len * .16,w], 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute([0,.5, 1,0, 1,1], 2));
+  const ray = new THREE.Mesh(geo, rayMat); ray.rotation.y = i / 14 * Math.PI * 2; rays.add(ray);
+}
+// falling snow
+const dot = canvasTex(64, 64, g => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "#fff"); r.addColorStop(.5, "#ffffffcc"); r.addColorStop(1, "#fff0"); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+const snow = [[160, .06, .45], [40, .11, .7]].map(([n, size, speed]) => {
+  const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length:calm ? n / 3 : n }, () => new THREE.Vector3(rand(-7,7), rand(0,10), rand(-7,4))));
+  const s = new THREE.Points(geo, new THREE.PointsMaterial({ map:dot, size, transparent:true, depthWrite:false }));
+  s.userData.speed = speed; scene.add(s); return s;
+});
+// 3D confetti
+const N = calm ? 80 : 420, confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(.13, .08), new THREE.MeshStandardMaterial({ side:THREE.DoubleSide, roughness:.35, metalness:.3 }), N);
+const bits = [], tmp = new THREE.Object3D(), col = new THREE.Color();
+for (let i = 0; i < N; i++) confetti.setColorAt(i, col.set(COLORS[i % COLORS.length]));
+confetti.visible = false; confetti.frustumCulled = false; scene.add(confetti);
+
+let framing = 1;
+function fit() {
+  camera.aspect = innerWidth / innerHeight;
+  framing = Math.max(1, .82 / camera.aspect);      // step back on narrow phones
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false);
+}
+addEventListener("resize", fit); fit();
+
+/* springs drive the shake and the lid, so every tap feels bouncy */
+const spring = (k, d) => ({ x:0, v:0, to:0, step(dt) { this.v += ((this.to - this.x) * k - this.v * d) * dt; this.x += this.v * dt; return this.x; } });
+const wobble = spring(260, 9), squash = spring(320, 12), lift = spring(180, 11), zoom = spring(40, 10);
+let openedAt = 0, lastTap = 0, nextKick = 0, clock = performance.now();
+
+renderer.setAnimationLoop(now => {
+  const dt = Math.min((now - clock) / 1000, .033), t = now / 1000; clock = now;
+  const w = wobble.step(dt), q = squash.step(dt), l = lift.step(dt), z = zoom.step(dt);
+  let hop = 0, sway = 0, stretch = 0;
+  const charge = openedAt ? 0 : taps / TAPS_NEEDED, waiting = !openedAt && now - lastTap > (taps ? 650 : 1400);
+  let peek = 0;
+  if (waiting && !taps && !calm) {                             // "please tap me" hop
+    const p = (t % 2.4) / 2.4;
+    if (p > .55 && p < .9) { const u = (p - .55) / .35; hop = Math.sin(u * Math.PI) * .42; sway = Math.sin(u * Math.PI * 4) * .09 * (1 - u); stretch = Math.sin(u * Math.PI * 2) * .07; }
+    else if (p > .45 && p <= .55) stretch = -Math.sin((p - .45) / .1 * Math.PI) * .09;
+    else if (p >= .9) stretch = -Math.sin((p - .9) / .1 * Math.PI) * .06;
+  }
+  if (waiting && !taps && !calm) { const p = (t % 2.4) / 2.4; if (p > .6 && p < .95) peek = Math.abs(Math.sin((p - .6) / .35 * Math.PI * 3)) * .2; }
+  // something inside is trying to get out: heartbeat kicks that speed up
+  if (charge && !calm && now > nextKick) { nextKick = now + 1150 - charge * 850; squash.v += charge * 1.6; lift.v += charge * 2.6; wobble.v += rand(-3, 3) * charge; }
+  const rumble = calm ? 0 : charge * charge * .045;
+  gift.position.set(rand(-rumble, rumble), hop, rand(-rumble, rumble));
+  gift.rotation.set(w * .09, -.5 + Math.sin(t * .5) * .09 + w * .2, sway + w * .16);
+  const swell = 1 + charge * .1;
+  gift.scale.set((1 - (q + stretch) * .5) * swell, (1 + q + stretch) * swell, (1 - (q + stretch) * .5) * swell);
+  if (!openedAt) { lid.position.set(0, 1.9 + l + peek, 0); lid.rotation.set(-w * .12 - peek * .5, 0, w * .2); inside.visible = l + peek > .02; }
+  else {
+    const u = (now - openedAt) / 1000;              // lid is thrown up and back
+    lid.position.set(u * 2.2, 2.2 + u * 7.5 - u * u * 4.2, -u * 3);
+    lid.rotation.set(-u * 4.2, u * 1.5, -u * 2.4); lid.visible = u < 2.2;
+    beam.material.opacity = Math.max(.14, Math.min(u * 4, .9) - u * .3); beam.rotation.y = t;
+    bits.forEach((b, i) => {
+      b.v.y -= 4.2 * dt; b.v.multiplyScalar(1 - 1.1 * dt); b.p.addScaledVector(b.v, dt); b.a += b.s * dt;
+      if (b.p.y < .03) { b.p.y = .03; b.v.set(0, 0, 0); b.s = 0; }
+      tmp.position.copy(b.p); tmp.rotation.set(b.a, b.a * .7, b.a * .4); tmp.updateMatrix(); confetti.setMatrixAt(i, tmp.matrix);
+    });
+    confetti.instanceMatrix.needsUpdate = true;
+  }
+  const power = openedAt ? 1 : taps / TAPS_NEEDED;
+  inner.intensity = power * 16 + peek * 30; halo.material.opacity = power * (openedAt ? .7 : .55) + peek * 2; halo.scale.setScalar(2.4 + power * 3);
+  pool.material.opacity = .14 + Math.sin(t * 2.6) * .06 + power * .28;
+  rings.forEach((r, i) => { const p = (t * .5 + i * .5) % 1; r.scale.setScalar(.7 + p * .7); r.material.opacity = waiting && !taps ? (1 - p) * .55 : 0; });
+  rays.rotation.y = t * (.3 + charge); rays.scale.setScalar(swell);
+  rayMat.opacity = openedAt ? 0 : Math.pow(charge, 1.3) * (.65 + Math.sin(t * (6 + charge * 14)) * .2) + Math.abs(w) * charge * .4;
+  flies.forEach((f, i) => {
+    const u = f.userData, a = u.a + t * (.45 + power * 2);
+    f.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * 2 + i) * .18, Math.sin(a) * u.r);
+    f.scale.setScalar(.16 + Math.abs(Math.sin(t * 3 + i)) * .14); f.visible = !openedAt;
+  });
+  dust.rotation.y = t * .04; dust.position.y = Math.sin(t * .6) * .15;
+  snow.forEach(s => {
+    const a = s.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      let y = a.getY(i) - s.userData.speed * dt;
+      if (y < 0) y += 10;
+      a.setXYZ(i, a.getX(i) + Math.sin(t + i) * .12 * dt, y, a.getZ(i));
+    }
+    a.needsUpdate = true;
+  });
+
+  const d = (11.2 - z) * framing, shake = calm ? 0 : Math.abs(w) * .09 * (.4 + charge * 1.6);
+  camera.position.set(Math.sin(t * .3) * .25 + rand(-shake, shake), d * .48 + rand(-shake, shake), d * .88);
+  camera.lookAt(0, 1.35 + (openedAt ? .9 : 0), 0);
+  renderer.render(scene, camera);
+  // finger-press ripple on the front of the box
+  const front = new THREE.Vector3(0, .95, 1.22).applyMatrix4(gift.matrixWorld).project(camera);
+  $("ripple").style.transform = `translate(${(front.x + 1) / 2 * innerWidth}px,${(1 - front.y) / 2 * innerHeight}px)`;
+  $("ripple").style.opacity = waiting ? 1 : 0;
+});
+
+/* ---------- tapping ---------- */
+const mouth = () => {
+  const v = new THREE.Vector3(0, 1.95, 0).project(camera);
+  return { x:(v.x + 1) / 2 * innerWidth, y:(1 - v.y) / 2 * innerHeight };
+};
+
+$("gift").onclick = e => {
+  if (opened) return;
+  taps++;
+  lastTap = performance.now(); nextKick = lastTap + 500;
+  const s = taps / TAPS_NEEDED, a = calm ? .2 : 1;
+  wobble.v += (taps % 2 ? 1 : -1) * (4 + s * 9) * a; squash.v -= (1.6 + s * 2.4) * a;
+  lift.to = s * s * .55; lift.v += (2 + s * 5) * a; zoom.to = s * 2.3;
+  const m = mouth(); burst(m.x, m.y, 10 + taps * 9, 3 + s * 6, "#ffd98a");
+  if (taps > 3) burst(m.x, m.y, taps * 5, 2 + s * 5, "#ffffff");
+  // a shockwave from the fingertip and a flash that grows each time
+  if (e.clientX || e.clientY) shock(e.clientX, e.clientY, s); else shock(m.x, m.y, s);
+  if (!calm) $("flash").animate([{ opacity:s * .5 }, { opacity:0 }], { duration:260, easing:"ease-out" });
+  const speed = 2.4 - s * 1.5;
+  $("ripple").querySelectorAll("i, b").forEach(n => n.style.animationDuration = speed + "s");
+  tone(260 + taps * 70, .16, .14, "triangle", 420 + taps * 90);
+  navigator.vibrate?.(20 + taps * 8);
+  if (taps >= TAPS_NEEDED) return open_();
+};
+
+function shock(x, y, s) {
+  const r = document.createElement("div"), d = 70 + s * 60;
+  r.className = "shock"; r.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px`;
+  document.body.append(r);
+  r.animate([{ transform:"scale(.2)", opacity:1 }, { transform:`scale(${1.6 + s})`, opacity:0 }], { duration:480, easing:"cubic-bezier(.2,.7,.3,1)" }).onfinish = () => r.remove();
+}
+
+/* ---------- the blast ---------- */
+function open_() {
+  opened = true; const mine = ++round; openedAt = performance.now(); zoom.to = .2; inside.visible = true;
+  bits.length = 0;
+  for (let i = 0; i < N; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(.2, 3.4);
+    bits.push({ p:new THREE.Vector3(rand(-.8,.8), 1.9, rand(-.8,.8)), v:new THREE.Vector3(Math.cos(a) * r, rand(3, 10), Math.sin(a) * r), a:rand(0, 6), s:rand(-9, 9) });
+  }
+  confetti.visible = true;
+  $("flash").animate([{ opacity:0 }, { opacity:calm ? .25 : .9, offset:.15 }, { opacity:0 }], { duration:900, easing:"ease-out" });
+  const m = mouth();
+  burst(m.x, m.y, 150, 11, "#ffd166"); burst(m.x, m.y, 90, 8, "#8ee3ff");
+  tone(180, .7, .2, "sawtooth", 50);
+  for (let i = 0; i < 6; i++) later(() => skyShot(), 500 + i * 420);
+  later(() => photos(mine), 650);
+}
+
+function skyShot(ending) {
+  burst(rand(innerWidth * .12, innerWidth * .88), rand(innerHeight * .1, innerHeight * .5), 70, rand(4, 7));
+  if (ending) firework(); else tone(rand(500, 900), .25, .07, "sine", 120);
+}
+
+/* ---------- photos fly out one by one and cover the screen ---------- */
+function photos(mine) {
+  const W = innerWidth, H = innerHeight;
+  const cols = W < 600 ? 3 : W < 1100 ? 5 : 6;
+  const rows = Math.max(3, Math.ceil(H / (W / cols * 1.45)), Math.ceil(window.MEMORIES.length / cols));
+  const cw = W / cols, ch = H / rows;
+  const slots = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push({ x:(c + .5) * cw, y:(r + .5) * ch });
+  slots.sort(() => Math.random() - .5);
+  const m = mouth();
+  let delay = 0;
+  slots.forEach((slot, i) => {
+    later(() => {
+      if (mine !== round) return;
+      const el = document.createElement("figure"), img = new Image(), cap = document.createElement("figcaption");
+      const w = cw * 1.18, h = ch * 1.18, rot = rand(-11, 11);
+      el.className = "card"; el.style.width = w + "px"; el.style.height = h + "px";
+      const memory = MEMORIES[i % MEMORIES.length];
+      img.src = memory.photo; img.alt = ""; cap.textContent = memory.text;
+      cap.style.fontSize = Math.max(10, Math.min(w * .078, 22)) + "px"; el.append(img, cap); $("photos").append(el);
+      const at = (x, y, s, r, ry = 0, rx = 0) => `translate(${x - w / 2}px,${y - h / 2}px) perspective(900px) scale(${s}) rotateY(${ry}deg) rotateX(${rx}deg) rotate(${r}deg)`;
+      const peak = { x:(m.x + slot.x) / 2, y:Math.max(h * .3, Math.min(m.y, slot.y) - H * .22) };
+      el.animate([
+        { transform:at(m.x, m.y, .08, 0, -180, 50), opacity:0 },
+        { transform:at(peak.x, peak.y, .9, -rot * 2, -45, 20), opacity:1, offset:.45 },
+        { transform:at(slot.x, slot.y, 1.09, rot * 1.3, 12, -6), offset:.82 },
+        { transform:at(slot.x, slot.y, 1, rot), opacity:1 }
+      ], { duration:calm ? 300 : 800, easing:"cubic-bezier(.25,.75,.35,1)", fill:"both" });
+      burst(peak.x, peak.y, 16, 3.5);
+      tone(520 + (i % 8) * 60, .12, .06, "sine", 800);
+      if (i === 2) $("scene").classList.add("dim");
+    }, delay);
+    delay += Math.max(60, 220 - i * 25);    // starts gently, then quickens
+  });
+  later(() => finale(mine), delay + 1100);
+}
+
+function finale(mine) {
+  if (mine !== round) return;
+  $("finale").classList.add("show"); $("flakes").classList.add("show");
+  [523, 659, 784, 1047].forEach((f, i) => later(() => tone(f, .6, .1, "triangle"), i * 180));
+  const show = () => { if (mine !== round) return; skyShot(true); later(show, rand(700, 1300)); };
+  show();
+}
+
+$("again").onclick = () => {
+  timers.forEach(clearTimeout); timers = []; round++; taps = 0; opened = false; parts = []; openedAt = 0;
+  $("finale").classList.remove("show"); $("flakes").classList.remove("show"); $("photos").replaceChildren(); $("scene").classList.remove("dim");
+  lid.visible = true; inside.visible = false; confetti.visible = false; beam.material.opacity = 0;
+  lift.to = lift.x = lift.v = 0; zoom.to = 0;
+  lastTap = 0; $("ripple").querySelectorAll("i, b").forEach(n => n.style.animationDuration = "");
+};
+</script>
+</body>
+</html>
