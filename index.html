@@ -39,6 +39,28 @@
   .card img { display:block; width:100%; min-height:0; flex:1; object-fit:cover; object-position:50% 32%; border-radius:4px; }
   .card figcaption { display:flex; align-items:center; justify-content:center; min-height:2.9em; line-height:1.15; text-align:center; color:#43235f; font-weight:700; font-family:"Segoe Print","Bradley Hand",cursive; }
 
+  /* between two rounds: the tap cue sits on top of the photos */
+  #ripple.over { z-index:4; }
+  #ripple.over b { background:radial-gradient(#fff 35%,#ffe9a8 55%,#0b1a3db0 62%,#0b1a3d00 72%); left:-42px; top:-42px; width:84px; height:84px; animation:beat 1.2s ease-in-out infinite; }
+  @keyframes beat { 50% { transform:scale(1.22); } }
+  #ripple.over i { box-shadow:0 0 0 3px #0b1a3d80, 0 0 22px #ffc24d; }
+  #more { position:fixed; left:0; right:0; top:calc(env(safe-area-inset-top) + 13vh); padding:0 22px; text-align:center; pointer-events:none; opacity:0; visibility:hidden;
+    font-size:clamp(2rem,9vw,3.6rem); line-height:1.15; font-weight:800; color:var(--gold); text-shadow:0 0 24px #ff9f4acc,0 4px 0 #b4365a; }
+  #more.show { visibility:visible; animation:rise .8s .35s cubic-bezier(.2,1.6,.4,1) forwards; }
+
+  /* "shake me": a wiggling phone with the words under it */
+  #shake { position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 5vh); display:flex; flex-direction:column; align-items:center; gap:12px;
+    pointer-events:none; z-index:4; opacity:0; visibility:hidden; transition:opacity .35s; }
+  #shake.show { opacity:1; visibility:visible; }
+  #shake svg { width:112px; height:112px; border-radius:50%; background:#0b1a3de6; box-shadow:0 0 0 3px var(--gold), 0 0 28px #ffc24d; }
+  #shake b { font-size:clamp(1.3rem,6vw,2rem); padding:6px 20px 8px; border-radius:99px; color:var(--gold); background:#0b1a3de6; box-shadow:0 0 0 2px var(--gold), 0 0 22px #ffc24d88; }
+  #shake.show .phone { transform-origin:50px 50px; animation:jiggle 1.5s ease-in-out infinite; }
+  #shake.show .waves { animation:waves 1.5s ease-in-out infinite; }
+  #shake.show b { animation:rattle 1.5s ease-in-out infinite; }
+  @keyframes jiggle { 0%,56%,100% { transform:rotate(0); } 8%,24%,40% { transform:rotate(-20deg); } 16%,32%,48% { transform:rotate(20deg); } }
+  @keyframes waves { 0%,60%,100% { opacity:.15; } 10%,45% { opacity:1; } }
+  @keyframes rattle { 0%,56%,100% { transform:none; } 8%,24%,40% { transform:translateX(-9px); } 16%,32%,48% { transform:translateX(9px); } }
+
   #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
 
   #finale { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center;
@@ -63,6 +85,15 @@
   #finale button:focus-visible { outline:3px solid #fff; outline-offset:5px; }
   #mute { position:fixed; top:calc(env(safe-area-inset-top) + 12px); right:12px; width:48px; height:48px; font-size:1.3rem; z-index:5; }
 
+  /* asked only when the link does not carry the key */
+  #lock { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:26px; text-align:center;
+    background:radial-gradient(120% 90% at 50% 40%, #23478a 0%, var(--night) 55%, #040a1f 100%); }
+  #lock[hidden] { display:none; }
+  #lock h2 { font-size:clamp(1.8rem,8vw,2.8rem); color:var(--gold); text-shadow:0 3px 0 #b4365a; }
+  #lock input { width:min(100%,360px); font:inherit; font-size:1rem; text-align:center; padding:13px 16px; border-radius:99px; border:2px solid var(--gold); background:#fff; color:var(--night); user-select:text; }
+  #lock button { font:inherit; font-weight:800; font-size:1.2rem; padding:12px 40px; border:0; border-radius:99px; cursor:pointer; color:#4a2c00; background:linear-gradient(#fff3b8,#ffd35a 45%,#f2ac22); box-shadow:0 6px 0 #a9660a; }
+  #lock [role=alert] { min-height:1.4em; color:#ffb4b4; }
+
   @media (prefers-reduced-motion: reduce) {
     .stars i, #flakes i, #finale button::after { animation:none; }
   }
@@ -70,12 +101,25 @@
 </head>
 <body>
 <div class="stars" id="stars"></div>
+<form id="lock" hidden>
+  <div style="font-size:4rem" aria-hidden="true">🎁</div>
+  <h2>This gift is locked</h2>
+  <p>Paste your secret key to open it</p>
+  <input id="key" aria-label="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button>Unlock</button>
+  <p id="wrong" role="alert"></p>
+</form>
 
 <canvas id="scene"></canvas>
 <button id="gift" aria-label="Tap to open your gift"></button>
 <div id="ripple" aria-hidden="true"><i></i><i></i><b></b></div>
 <div id="flash"></div>
 <div id="photos"></div>
+<div id="shake" role="status"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true">
+  <g class="phone"><rect x="36" y="24" width="28" height="52" rx="6" fill="#f4f9ff" stroke="#ffd98a" stroke-width="3"/><path d="M45 31 h10" stroke="#0b1a3d" stroke-width="3"/><circle cx="50" cy="68" r="2.5" fill="#0b1a3d"/></g>
+  <g class="waves" stroke="#ffd98a" stroke-width="4"><path d="M24 36 q-7 14 0 28 M14 30 q-10 20 0 40 M76 36 q7 14 0 28 M86 30 q10 20 0 40"/></g>
+</svg><b>Shake your phone!</b></div>
+<div id="more" role="status">There's still more inside… 🎁</div>
 <div id="finale">
   <h1 aria-label="Happy New Year 2027"></h1>
   <p>Kya saal tha, maza hi aa gaya! 💛</p>
@@ -92,12 +136,13 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const TAPS_NEEDED = 7;
+const TAPS_NEEDED = 7;   // taps to open the box
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rand = (a, b) => a + Math.random() * (b - a);
 let taps = 0, opened = false, timers = [], round = 0;
+let page = 0, hold = false, beckon = false, nextNudge = 0;   // beckon: the box is open and one tap brings more
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 for (let i = 0; i < 70; i++) {
@@ -105,8 +150,46 @@ for (let i = 0; i < 70; i++) {
   s.style.cssText = `left:${rand(0,100)}%;top:${rand(0,100)}%;width:${d}px;height:${d}px;animation-delay:${rand(0,3)}s`;
   $("stars").append(s);
 }
-const MEMORIES = window.MEMORIES;
-MEMORIES.forEach(m => new Image().src = m.photo);
+
+/* ---------- locked photos: AES-GCM files, opened with the key after the # in the link ---------- */
+let secret;
+const unseal = bytes => crypto.subtle.decrypt({ name:"AES-GCM", iv:bytes.slice(0, 12) }, secret, bytes.slice(12));
+const download = async url => {
+  const r = await fetch(url, { cache:"no-cache" });
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+};
+async function unlock(path) {
+  const form = $("lock"), say = t => $("wrong").textContent = t;
+  const sealed = await download(path).catch(e => { form.hidden = false; say("Could not load. Check your internet and reload."); throw e; });
+  const attempt = async text => {                       // accepts the key alone or the whole link
+    try {
+      const b64 = text.trim().replace(/^.*#/, "").replace(/-/g, "+").replace(/_/g, "/");
+      secret = await crypto.subtle.importKey("raw", Uint8Array.from(atob(b64), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+      return JSON.parse(new TextDecoder().decode(await unseal(sealed)));
+    } catch { return null; }
+  };
+  let list = location.hash.length > 1 ? await attempt(location.hash) : null;
+  if (!list) {
+    form.hidden = false;
+    if (location.hash.length > 1) say("That key does not fit this gift.");
+    list = await new Promise(done => form.onsubmit = async e => {
+      e.preventDefault();
+      const found = await attempt($("key").value);
+      if (found) done(found); else say("That key does not fit this gift.");
+    });
+    form.hidden = true;
+  }
+  return list;
+}
+const MEMORIES = window.LOCKED ? await unlock(window.LOCKED) : window.MEMORIES;
+// a picture's address: plain for samples, decrypted in the browser for locked ones
+const load = m => m.url ||= m.photo ? Promise.resolve(m.photo)
+  : download(m.file).then(unseal).then(data => URL.createObjectURL(new Blob([data], { type:m.type })))
+      .catch(e => { m.url = null; throw e; });
+// only fetch the pictures about to be shown, so a long list does not slow the page
+const preload = (from, count) => MEMORIES.slice(from, from + count).forEach(m => load(m).then(u => new Image().src = u));
+preload(0, 18);
 $("finale").querySelector("h1").innerHTML = ["Happy", "New", "Year", "2027"]
   .map((w, i) => `<span style="animation-delay:${.3 + i * .28}s">${w}</span>`).join(" ");
 
@@ -134,6 +217,17 @@ function firework() {
   for (let i = 0, last = 0; i < b.length; i++) { last += (Math.random() * 2 - 1 - last) * .025; b[i] = last * 3 * Math.exp(-i / (.16 * sr)) * Math.min(1, i / (.006 * sr)); }
   const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
   src.buffer = boom; f.type = "lowpass"; f.frequency.value = 420; g.gain.value = rand(.28, .4);
+  src.connect(f).connect(g).connect(audio.destination); src.start();
+}
+// air moving as the photos are brushed aside
+function whoosh() {
+  if (muted) return;
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  const sr = audio.sampleRate, buf = audio.createBuffer(1, sr * .5, sr), b = buf.getChannelData(0);
+  for (let i = 0; i < b.length; i++) b[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / b.length) ** 2;
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime;
+  src.buffer = buf; f.type = "bandpass"; f.Q.value = 1.1; g.gain.value = .22;
+  f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2200, t + .45);
   src.connect(f).connect(g).connect(audio.destination); src.start();
 }
 $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; };
@@ -355,8 +449,9 @@ renderer.setAnimationLoop(now => {
   const w = wobble.step(dt), q = squash.step(dt), l = lift.step(dt), z = zoom.step(dt);
   let hop = 0, sway = 0, stretch = 0;
   const charge = openedAt ? 0 : taps / TAPS_NEEDED, waiting = !openedAt && now - lastTap > (taps ? 650 : 1400);
+  const invite = beckon || (waiting && !taps);
   let peek = 0;
-  if (waiting && !taps && !calm) {                             // "please tap me" hop
+  if (invite && !calm) {                                       // "please tap me" hop
     const p = (t % 2.4) / 2.4;
     if (p > .55 && p < .9) { const u = (p - .55) / .35; hop = Math.sin(u * Math.PI) * .42; sway = Math.sin(u * Math.PI * 4) * .09 * (1 - u); stretch = Math.sin(u * Math.PI * 2) * .07; }
     else if (p > .45 && p <= .55) stretch = -Math.sin((p - .45) / .1 * Math.PI) * .09;
@@ -386,9 +481,9 @@ renderer.setAnimationLoop(now => {
   const power = openedAt ? 1 : taps / TAPS_NEEDED;
   inner.intensity = power * 16 + peek * 30; halo.material.opacity = power * (openedAt ? .7 : .55) + peek * 2; halo.scale.setScalar(2.4 + power * 3);
   pool.material.opacity = .14 + Math.sin(t * 2.6) * .06 + power * .28;
-  rings.forEach((r, i) => { const p = (t * .5 + i * .5) % 1; r.scale.setScalar(.7 + p * .7); r.material.opacity = waiting && !taps ? (1 - p) * .55 : 0; });
+  rings.forEach((r, i) => { const p = (t * .5 + i * .5) % 1; r.scale.setScalar(.7 + p * .7); r.material.opacity = invite ? (1 - p) * .55 : 0; });
   rays.rotation.y = t * (.3 + charge); rays.scale.setScalar(swell);
-  rayMat.opacity = openedAt ? 0 : Math.pow(charge, 1.3) * (.65 + Math.sin(t * (6 + charge * 14)) * .2) + Math.abs(w) * charge * .4;
+  rayMat.opacity = beckon ? .4 + Math.sin(t * 5) * .2 : openedAt ? 0 : Math.pow(charge, 1.3) * (.65 + Math.sin(t * (6 + charge * 14)) * .2) + Math.abs(w) * charge * .4;
   flies.forEach((f, i) => {
     const u = f.userData, a = u.a + t * (.45 + power * 2);
     f.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * 2 + i) * .18, Math.sin(a) * u.r);
@@ -412,7 +507,18 @@ renderer.setAnimationLoop(now => {
   // finger-press ripple on the front of the box
   const front = new THREE.Vector3(0, .95, 1.22).applyMatrix4(gift.matrixWorld).project(camera);
   $("ripple").style.transform = `translate(${(front.x + 1) / 2 * innerWidth}px,${(1 - front.y) / 2 * innerHeight}px)`;
-  $("ripple").style.opacity = waiting ? 1 : 0;
+  $("ripple").style.opacity = waiting || hold || beckon ? 1 : 0;
+  if (hold) {                                      // same "tap me" feeling, over the photos
+    $("ripple").style.transform = `translate(${innerWidth / 2}px,${innerHeight / 2}px)`;
+    if (now > nextNudge && !calm) {
+      nextNudge = now + 1500;
+      const shaking = $("shake").classList.contains("show");
+      $("photos").querySelectorAll(".card").forEach(c => c.animate(
+        (shaking ? [0, -9, 9, -9, 9, -7, 7, 0] : [0, -3, 3, -2, 1, 0]).map(v =>
+          ({ transform:shaking ? `translateX(${v}px) rotate(${v / 5}deg)` : `translateY(${v ? -7 : 0}px) rotate(${v}deg)` })),
+        { duration:shaking ? 720 : 600, composite:"add" }));
+    }
+  }
 });
 
 /* ---------- tapping ---------- */
@@ -421,7 +527,18 @@ const mouth = () => {
   return { x:(v.x + 1) / 2 * innerWidth, y:(1 - v.y) / 2 * innerHeight };
 };
 
+const canShake = "DeviceMotionEvent" in window && matchMedia("(pointer: coarse)").matches;
+let motion = window.DeviceMotionEvent?.requestPermission ? "ask" : "ok";
+function askMotion() {
+  if (motion !== "ask") return;
+  motion = "asking";
+  DeviceMotionEvent.requestPermission().then(r => { motion = r === "granted" ? "ok" : "no"; }).catch(() => { motion = "ask"; });
+}
+
 $("gift").onclick = e => {
+  if (MEMORIES.length > 12) askMotion();          // only needed when there is more than one screenful
+  if (hold) return sweep(e);
+  if (beckon) return pour(e);
   if (opened) return;
   taps++;
   lastTap = performance.now(); nextKick = lastTap + 500;
@@ -448,14 +565,17 @@ function shock(x, y, s) {
 }
 
 /* ---------- the blast ---------- */
-function open_() {
-  opened = true; const mine = ++round; openedAt = performance.now(); zoom.to = .2; inside.visible = true;
+function throwConfetti() {
   bits.length = 0;
   for (let i = 0; i < N; i++) {
     const a = rand(0, Math.PI * 2), r = rand(.2, 3.4);
     bits.push({ p:new THREE.Vector3(rand(-.8,.8), 1.9, rand(-.8,.8)), v:new THREE.Vector3(Math.cos(a) * r, rand(3, 10), Math.sin(a) * r), a:rand(0, 6), s:rand(-9, 9) });
   }
   confetti.visible = true;
+}
+function open_() {
+  opened = true; const mine = ++round; openedAt = performance.now(); zoom.to = .2; inside.visible = true;
+  throwConfetti();
   $("flash").animate([{ opacity:0 }, { opacity:calm ? .25 : .9, offset:.15 }, { opacity:0 }], { duration:900, easing:"ease-out" });
   const m = mouth();
   burst(m.x, m.y, 150, 11, "#ffd166"); burst(m.x, m.y, 90, 8, "#8ee3ff");
@@ -473,7 +593,14 @@ function skyShot(ending) {
 function photos(mine) {
   const W = innerWidth, H = innerHeight;
   const cols = W < 600 ? 3 : W < 1100 ? 5 : 6;
-  const rows = Math.max(3, Math.ceil(H / (W / cols * 1.45)), Math.ceil(window.MEMORIES.length / cols));
+  // one screenful per round; the list is split evenly so the last round is not left nearly empty
+  const full = Math.max(3, Math.ceil(H / (W / cols * 1.45))), total = MEMORIES.length;
+  const pages = Math.ceil(total / (cols * full)), per = Math.ceil(total / pages);
+  const batch = MEMORIES.slice(page * per, (page + 1) * per);
+  const rows = Math.min(full, Math.max(3, full - 1, Math.ceil(per / cols)));
+  // any spare places are filled first (so they end up underneath) with other pictures
+  const list = [...Array.from({ length:Math.max(0, cols * rows - batch.length) }, (_, i) => MEMORIES[i % total]), ...batch];
+  preload((page + 1) * per, per);
   const cw = W / cols, ch = H / rows;
   const slots = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push({ x:(c + .5) * cw, y:(r + .5) * ch });
@@ -486,11 +613,12 @@ function photos(mine) {
       const el = document.createElement("figure"), img = new Image(), cap = document.createElement("figcaption");
       const w = cw * 1.18, h = ch * 1.18, rot = rand(-11, 11);
       el.className = "card"; el.style.width = w + "px"; el.style.height = h + "px";
-      const memory = MEMORIES[i % MEMORIES.length];
-      img.src = memory.photo; img.alt = ""; cap.textContent = memory.text;
+      const memory = list[i];
+      load(memory).then(u => img.src = u); img.alt = ""; cap.textContent = memory.text;
       cap.style.fontSize = Math.max(10, Math.min(w * .078, 22)) + "px"; el.append(img, cap); $("photos").append(el);
       const at = (x, y, s, r, ry = 0, rx = 0) => `translate(${x - w / 2}px,${y - h / 2}px) perspective(900px) scale(${s}) rotateY(${ry}deg) rotateX(${rx}deg) rotate(${r}deg)`;
       const peak = { x:(m.x + slot.x) / 2, y:Math.max(h * .3, Math.min(m.y, slot.y) - H * .22) };
+      el.sweep = { at, x:slot.x, y:slot.y, rot, w };
       el.animate([
         { transform:at(m.x, m.y, .08, 0, -180, 50), opacity:0 },
         { transform:at(peak.x, peak.y, .9, -rot * 2, -45, 20), opacity:1, offset:.45 },
@@ -503,7 +631,82 @@ function photos(mine) {
     }, delay);
     delay += Math.max(60, 220 - i * 25);    // starts gently, then quickens
   });
-  later(() => finale(mine), delay + 1100);
+  later(() => {
+    if (mine !== round) return;
+    if (page + 1 >= pages) return finale(mine);
+    later(() => { if (mine !== round) return; hold = true; nextNudge = 0; $("ripple").classList.add("over"); $("shake").classList.toggle("show", canShake && motion !== "no"); $("gift").setAttribute("aria-label", "Tap to move the photos away"); }, 1100);
+  }, delay + 1100);
+}
+
+/* ---------- clearing the screen: a tap scatters the photos, a shake drops them ---------- */
+function endHold() {
+  hold = false;
+  $("ripple").classList.remove("over"); $("shake").classList.remove("show"); $("gift").setAttribute("aria-label", "Tap to open your gift");
+  $("scene").classList.remove("dim");
+  return [...$("photos").children];
+}
+
+function fall() {
+  const mine = round, H = innerHeight, cards = endHold(), RATTLE = 750;
+  navigator.vibrate?.([60, 40, 60, 40, 90]);
+  [0, 250, 500].forEach(ms => later(whoosh, ms));
+  if (calm) {
+    cards.forEach(c => c.animate([{ opacity:0 }], { duration:400, fill:"forwards" }));
+    return later(() => nextRound(mine), 500);
+  }
+  cards.forEach(c => {
+    const p = c.sweep, turn = rand(20, 90) * (Math.random() < .5 ? -1 : 1), dx = rand(-40, 40);
+    c.animate([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => i % 9 === 0
+      ? { transform:p.at(p.x, p.y, 1, p.rot) }
+      : { transform:p.at(p.x + (i % 2 ? 1 : -1) * rand(8, 20), p.y + rand(-8, 14), 1, p.rot + (i % 2 ? -1 : 1) * rand(2, 9)) }),
+      { duration:RATTLE });
+    c.animate([
+      { transform:p.at(p.x, p.y, 1, p.rot) },
+      { transform:p.at(p.x + dx, H + p.w * 1.7, 1, p.rot + turn, rand(-30, 30), rand(-30, 30)) }
+    ], { duration:rand(750, 950), delay:RATTLE + (1 - p.y / H) * 300 + rand(0, 140), easing:"cubic-bezier(.5,0,.9,.6)", fill:"forwards" });
+  });
+  later(firework, RATTLE + 750); later(firework, RATTLE + 1000);        // they land
+  later(() => nextRound(mine), RATTLE + 1450);
+}
+
+let lastAcc = null, jolts = 0, joltAt = 0;
+addEventListener("devicemotion", e => {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+  if (hold && lastAcc && Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z) > 18) {
+    const now = performance.now();
+    if (now - joltAt > 90) {                                      // two jolts close together make a shake
+      jolts = now - joltAt < 700 ? jolts + 1 : 1; joltAt = now;
+      if (jolts >= 2) { jolts = 0; fall(); }
+    }
+  }
+  lastAcc = { x:a.x, y:a.y, z:a.z };
+});
+
+function sweep(e) {
+  const mine = round, W = innerWidth, H = innerHeight, cards = endHold();
+  if (e.clientX || e.clientY) shock(e.clientX, e.clientY, .8);
+  navigator.vibrate?.(30);
+  const SPREAD = 620, FLY = 700, far = Math.hypot(W, H) / 2;
+  if (calm) {
+    cards.forEach(c => c.animate([{ opacity:0 }], { duration:400, fill:"forwards" }));
+    return later(() => nextRound(mine), 500);
+  }
+  [0, 230, 460].forEach(ms => later(whoosh, ms));
+  cards.forEach(c => {
+    const p = c.sweep, dx = p.x - W / 2, dy = p.y - H / 2, near = Math.min(1, Math.hypot(dx, dy) / far);
+    // outwards from the middle, a bit off line so they scatter instead of moving in formation
+    const a = (Math.hypot(dx, dy) < 20 ? rand(0, Math.PI * 2) : Math.atan2(dy, dx)) + rand(-.35, .35);
+    const go = far + Math.hypot(p.w, p.w * 1.6), tx = W / 2 + Math.cos(a) * go * 1.15, ty = H / 2 + Math.sin(a) * go * 1.15;
+    const turn = rand(40, 130) * (Math.random() < .5 ? -1 : 1);
+    c.style.zIndex = Math.round((1 - near) * 100);          // the ones leaving first slide over the rest
+    c.animate([
+      { transform:p.at(p.x, p.y, 1, p.rot) },
+      { transform:p.at(p.x + Math.cos(a) * 34, p.y + Math.sin(a) * 34, 1.1, p.rot + turn * .15, rand(-18, 18), rand(-18, 18)), offset:.22 },
+      { transform:p.at(tx, ty, .85, p.rot + turn, rand(-55, 55), rand(-55, 55)) }
+    ], { duration:FLY, delay:near * SPREAD + rand(0, 90), easing:"cubic-bezier(.4,0,.75,.6)", fill:"forwards" });
+  });
+  later(() => nextRound(mine), SPREAD + FLY + 150);
 }
 
 function finale(mine) {
@@ -514,12 +717,34 @@ function finale(mine) {
   show();
 }
 
+function nextRound(mine) {
+  if (mine !== round) return;
+  page++; beckon = true; lastTap = 0;
+  $("photos").replaceChildren(); $("more").classList.add("show");
+}
+
+function pour(e) {
+  const mine = round, m = mouth();
+  beckon = false; $("more").classList.remove("show");
+  wobble.v += calm ? 2 : 9; squash.v -= calm ? .5 : 3;
+  throwConfetti();
+  if (e.clientX || e.clientY) shock(e.clientX, e.clientY, 1); else shock(m.x, m.y, 1);
+  $("flash").animate([{ opacity:0 }, { opacity:calm ? .2 : .7, offset:.15 }, { opacity:0 }], { duration:700, easing:"ease-out" });
+  burst(m.x, m.y, 110, 10, "#ffd166"); burst(m.x, m.y, 60, 7, "#8ee3ff");
+  tone(180, .6, .18, "sawtooth", 50);
+  navigator.vibrate?.(60);
+  for (let i = 0; i < 3; i++) later(() => skyShot(), 300 + i * 420);
+  later(() => photos(mine), 350);
+}
+
 $("again").onclick = () => {
-  timers.forEach(clearTimeout); timers = []; round++; taps = 0; opened = false; parts = []; openedAt = 0;
-  $("finale").classList.remove("show"); $("flakes").classList.remove("show"); $("photos").replaceChildren(); $("scene").classList.remove("dim");
+  timers.forEach(clearTimeout); timers = []; round++; parts = [];
+  page = 0; hold = false; beckon = false; taps = 0; opened = false; openedAt = 0; lastTap = 0;
   lid.visible = true; inside.visible = false; confetti.visible = false; beam.material.opacity = 0;
   lift.to = lift.x = lift.v = 0; zoom.to = 0;
-  lastTap = 0; $("ripple").querySelectorAll("i, b").forEach(n => n.style.animationDuration = "");
+  $("ripple").querySelectorAll("i, b").forEach(n => n.style.animationDuration = "");
+  $("finale").classList.remove("show"); $("flakes").classList.remove("show"); $("photos").replaceChildren(); $("scene").classList.remove("dim");
+  $("more").classList.remove("show"); $("ripple").classList.remove("over"); $("shake").classList.remove("show");
 };
 </script>
 </body>

@@ -1,4 +1,5 @@
 // One line per picture: the file in photos/ and the words written under it.
+// Add as many as you like: they are shown one screenful at a time.
 window.MEMORIES = [
   { photo: "photos/sample1.svg", text: "Kya saal tha, maza hi aa gaya! ✨" },
   { photo: "photos/sample2.svg", text: "2026 was awesome with you 💛" },
@@ -8,4 +9,26 @@ window.MEMORIES = [
   { photo: "photos/sample6.svg", text: "So special, just like you 🌟" },
   { photo: "photos/sample7.svg", text: "2026 shone because of you" },
   { photo: "photos/sample8.svg", text: "Thank you for being you 💫" },
+  { photo: "photos/sample1.svg", text: "One for the books 📖" },
+  { photo: "photos/sample2.svg", text: "That smile says it all 😊" },
+  { photo: "photos/sample3.svg", text: "Best day, no doubt 🎉" },
+  { photo: "photos/sample4.svg", text: "We still talk about this one" },
+  { photo: "photos/sample5.svg", text: "Pure 2026 magic ✨" },
+  { photo: "photos/sample6.svg", text: "You, being awesome again" },
+  { photo: "photos/sample7.svg", text: "Can't stop smiling 💛" },
+  { photo: "photos/sample8.svg", text: "Frame-worthy, honestly 🖼️" },
+  { photo: "photos/sample1.svg", text: "Good times, great company" },
+  { photo: "photos/sample2.svg", text: "This one is my favourite 🌟" },
+  { photo: "photos/sample3.svg", text: "Laughing till it hurt 😂" },
+  { photo: "photos/sample4.svg", text: "A little moment, a big memory" },
+  { photo: "photos/sample5.svg", text: "You light up every photo" },
+  { photo: "photos/sample6.svg", text: "Same team, always 🤝" },
+  { photo: "photos/sample7.svg", text: "What a day that was!" },
+  { photo: "photos/sample8.svg", text: "Keep shining in 2027 ✨" },
+  { photo: "photos/sample1.svg", text: "Proof that you're the fun one" },
+  { photo: "photos/sample2.svg", text: "Sweetest memory of the year 🍰" },
+  { photo: "photos/sample3.svg", text: "Cheers to many more 🥂" },
+  { photo: "photos/sample4.svg", text: "You were on fire 🔥" },
+  { photo: "photos/sample5.svg", text: "So glad you were there" },
+  { photo: "photos/sample6.svg", text: "Snapshot of happiness 📸" },
 ];
